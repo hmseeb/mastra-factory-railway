@@ -62,4 +62,9 @@ t=$(docker exec $N-pg psql -U postgres -d railway -tAc "select count(*) from inf
 # 6. Restart keeps working on the same volume and database.
 docker restart $N-app >/dev/null; healthy && ok "healthy after restart" || no "restart"
 
+# 7. The image ships the @mastra/factory version its tag in build.yml claims.
+want=$(sed -n 's/.*mastra-factory-railway:\([0-9][0-9.]*\)-r[0-9]*$/\1/p' .github/workflows/build.yml | head -1)
+got=$(docker exec $N-app node -p 'require("/app/node_modules/@mastra/factory/package.json").version' 2>/dev/null)
+[ -n "$want" ] && [ "$got" = "$want" ] && ok "@mastra/factory $got matches tag" || no "@mastra/factory '$got', tag says '$want'"
+
 exit $fail

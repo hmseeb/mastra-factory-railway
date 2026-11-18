@@ -11,7 +11,7 @@ RUN apt-get update \
  && corepack enable
 
 # Upstream template, pinned. Bump UPSTREAM_REF and the image tag together.
-ARG UPSTREAM_REF=364d704f1ec7d987d692e123e2f933dfd10d7022
+ARG UPSTREAM_REF=71e78b38d51624160c66377e3c7e1bcf52c8ceca
 WORKDIR /app
 RUN curl -fsSL https://codeload.github.com/mastra-ai/softwarefactory-template/tar.gz/${UPSTREAM_REF} | tar xz --strip-components=1
 
