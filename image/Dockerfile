@@ -17,9 +17,10 @@ RUN curl -fsSL https://codeload.github.com/mastra-ai/softwarefactory-template/ta
 
 COPY workos-access.ts src/mastra/workos-access.ts
 COPY patch-entry.mjs /tmp/patch-entry.mjs
+COPY gate.mjs /app/gate.mjs
 RUN node /tmp/patch-entry.mjs && npm install --no-audit --no-fund && npm run build && npm cache clean --force
 
 ENV NODE_ENV=production PORT=4111 MASTRA_HOST=:: MASTRA_APP_DATA_DIR=/data/app MASTRACODE_LOCAL_SANDBOX_ROOT=/data/sandboxes HOME=/data/home
 EXPOSE 4111
 WORKDIR /app/.mastra/output
-CMD ["/bin/sh", "-c", "mkdir -p /data/app /data/sandboxes /data/home && exec node index.mjs"]
+CMD ["/bin/sh", "-c", "mkdir -p /data/app /data/sandboxes /data/home && node /app/gate.mjs && exec node index.mjs"]

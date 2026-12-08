@@ -32,11 +32,15 @@ app() {  # extra -e args
 healthy() { for _ in $(seq 1 ${1:-240}); do curl -fs -o /dev/null "http://127.0.0.1:$PORT/health" && return 0
   docker inspect -f '{{.State.Running}}' $N-app 2>/dev/null | grep -q true || return 1; sleep 1; done; return 1; }
 
-# 1. No allowlist: refuse to boot rather than serve an open instance.
-app
-for _ in $(seq 1 120); do docker inspect -f '{{.State.Running}}' $N-app | grep -q false && break; sleep 1; done
-if docker logs $N-app 2>&1 | grep -q 'FACTORY_ALLOWED_EMAILS is required'; then ok "boot refused without FACTORY_ALLOWED_EMAILS"
-else no "boot without FACTORY_ALLOWED_EMAILS"; docker logs $N-app 2>&1 | tail -5; fi
+# 1. No allowlist: never serve an open instance, and never crash-loop either (a failed
+#    deploy hides the fix in logs and lowers template health). Locked setup page instead.
+app -e FACTORY_ALLOWED_EMAILS=' , '
+if healthy 60; then
+  c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/web/factories")
+  p=$(curl -s -H 'Accept: text/html' "http://127.0.0.1:$PORT/")
+  [ "$c" = 503 ] && [[ "$p" == *FACTORY_ALLOWED_EMAILS* ]] && ok "no allowlist: locked setup page, healthy" \
+    || no "no allowlist: API $c, page: ${p:0:120}"
+else no "no allowlist: not serving the setup page"; docker logs $N-app 2>&1 | tail -5; fi
 
 # 2. Normal boot.
 start=$(date +%s)
