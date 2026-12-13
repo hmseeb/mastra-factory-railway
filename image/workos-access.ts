@@ -15,6 +15,11 @@ export function workosAccess(rawEmails: string | undefined) {
 
 export function restrictWorkosAuth(auth: MastraAuthWorkos, rawEmails: string | undefined) {
   auth.authorizeUser = workosAccess(rawEmails);
+  // @mastra/factory >= 0.33 reserves project creation, GitHub connection and environment settings
+  // for an org admin, and WorkOS gives the personal org Factory bootstraps for a new sign-in the
+  // default `member` role. Everyone past this allowlist already has a shell in the local sandbox,
+  // so they are admins of their own deployment: answer the bootstrap check (first sign-in) here...
+  (auth as { isOrganizationAdmin?: unknown }).isOrganizationAdmin = async () => true;
   const authenticate = auth.authenticateToken.bind(auth);
   // Factory's own web gate calls authenticateToken without calling authorizeUser.
   auth.authenticateToken = async (...args) => {
@@ -25,6 +30,8 @@ export function restrictWorkosAuth(auth: MastraAuthWorkos, rawEmails: string | u
     const memberships = user.memberships?.filter(membership => membership.status === 'active');
     const membership = memberships?.length === 1 ? memberships[0] : undefined;
     if (!user.organizationId && membership) user.organizationId = membership.organizationId;
+    // ...and the role of an org that already exists (read by Factory ahead of the memberships' roles).
+    if (user.organizationId) (user as { role?: string }).role = 'admin';
     return user;
   };
 }

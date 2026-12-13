@@ -26,6 +26,7 @@ jobs:
         run: |
           test/gate_test.sh
           test/pins_test.sh
+          test/access_test.sh
           docker build -t mastra-factory-railway:test image
           test/contract.sh mastra-factory-railway:test
       - uses: docker/build-push-action@v6
@@ -35,7 +36,7 @@ jobs:
           # Railway runs amd64.
           platforms: linux/amd64
           tags: |
-            ghcr.io/${{ github.repository_owner }}/mastra-factory-railway:0.34.0-r1
+            ghcr.io/${{ github.repository_owner }}/mastra-factory-railway:0.34.0-r2
             ghcr.io/${{ github.repository_owner }}/mastra-factory-railway:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max

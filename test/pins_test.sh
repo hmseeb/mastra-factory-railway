@@ -3,7 +3,7 @@
 # and the image overrides upstream's dependency pins that @mastra/factory 0.34.0 outgrew.
 #   test/pins_test.sh
 cd "$(dirname "$0")/.."
-VER=0.34.0 REV=1
+VER=0.34.0 REV=2
 fail=0
 ok() { echo "ok   $1"; }
 no() { echo "FAIL $1"; fail=1; }
