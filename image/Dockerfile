@@ -17,8 +17,9 @@ RUN curl -fsSL https://codeload.github.com/mastra-ai/softwarefactory-template/ta
 
 COPY workos-access.ts src/mastra/workos-access.ts
 COPY patch-entry.mjs /tmp/patch-entry.mjs
+COPY bump-deps.mjs /tmp/bump-deps.mjs
 COPY gate.mjs /app/gate.mjs
-RUN node /tmp/patch-entry.mjs && npm install --no-audit --no-fund && npm run build && npm cache clean --force
+RUN node /tmp/patch-entry.mjs && node /tmp/bump-deps.mjs && npm install --no-audit --no-fund && npm run build && npm cache clean --force
 
 ENV NODE_ENV=production PORT=4111 MASTRA_HOST=:: MASTRA_APP_DATA_DIR=/data/app MASTRACODE_LOCAL_SANDBOX_ROOT=/data/sandboxes HOME=/data/home
 EXPOSE 4111
