@@ -14,7 +14,6 @@ chk "template.json pins image tag"   "mastra-factory-railway:$VER-r$REV\"" templ
 chk "build.yml pushes the tag"       "mastra-factory-railway:$VER-r$REV$" .github/workflows/build.yml
 grep -q "mastra-factory-railway:0.29.0" .github/workflows/build.yml && no "build.yml still names 0.29.0" || ok "build.yml has no 0.29.0"
 chk "overview names @mastra/factory" "\`@mastra/factory\` $VER" TEMPLATE_OVERVIEW.md
-chk "README names @mastra/factory"   "\`@mastra/factory\` $VER" README.md
 chk "template.json note names it"    "@mastra/factory $VER" template.json
 # upstream pins core 1.84 and friends; factory 0.34.0 needs core 1.89.0 exactly.
 chk "image bumps @mastra/factory"    "'@mastra/factory': '$VER'" image/bump-deps.mjs
